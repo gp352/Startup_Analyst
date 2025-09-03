@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const formSchema = z.object({
-  pitchDeck: z.string().min(50, { message: "Pitch deck content must be at least 50 characters." }),
+  pitchDeck: z.string().min(1, { message: "Please upload a pitch deck slide." }),
   callTranscript: z.string().min(50, { message: "Call transcript must be at least 50 characters." }),
   founderUpdates: z.string().optional(),
   publicData: z.string().optional(),

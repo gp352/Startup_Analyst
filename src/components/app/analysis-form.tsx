@@ -23,6 +23,17 @@ interface AnalysisFormProps {
 }
 
 export function AnalysisForm({ form, onSubmit, isLoading }: AnalysisFormProps) {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, field: any) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        field.onChange(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+  
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -44,9 +55,13 @@ export function AnalysisForm({ form, onSubmit, isLoading }: AnalysisFormProps) {
                   name="pitchDeck"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center gap-2"><FileText className="h-4 w-4" />Pitch Deck Content</FormLabel>
+                      <FormLabel className="flex items-center gap-2"><FileText className="h-4 w-4" />Pitch Deck Slide</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Paste pitch deck content or a URL to the deck..." className="min-h-[120px] resize-y" {...field} />
+                         <Input 
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleFileChange(e, field)}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
