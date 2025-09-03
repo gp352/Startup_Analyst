@@ -12,25 +12,25 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import {googleAI} from '@genkit-ai/googleai';
 
-const extractTextFromImage = ai.defineTool(
+const extractTextFromPdf = ai.defineTool(
   {
-    name: 'extractTextFromImage',
-    description: 'Extracts text from an image file.',
+    name: 'extractTextFromPdf',
+    description: 'Extracts text from a PDF file.',
     inputSchema: z.object({
-      imageDataUri: z
+      pdfDataUri: z
         .string()
         .describe(
-          "The image to extract text from, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+          "The PDF to extract text from, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:application/pdf;base64,<encoded_data>'."
         ),
     }),
     outputSchema: z.string(),
   },
-  async ({imageDataUri}) => {
+  async ({pdfDataUri}) => {
     const {text} = await ai.generate({
       model: googleAI.model('gemini-2.5-flash'),
       prompt: [
-        {media: {url: imageDataUri}},
-        {text: 'Extract all text from the document image.'},
+        {media: {url: pdfDataUri}},
+        {text: 'Extract all text from the document.'},
       ],
     });
     return text;
@@ -41,7 +41,7 @@ const GenerateDealNotesInputSchema = z.object({
   pitchDeck: z
     .string()
     .describe(
-      "An image of a pitch deck slide, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+      "A pitch deck PDF, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:application/pdf;base64,<encoded_data>'."
     ),
   callTranscript: z.string().describe('The transcript of the founder call.'),
   founderUpdates: z.string().describe('Recent updates from the founder.'),
@@ -60,14 +60,14 @@ export async function generateDealNotes(input: GenerateDealNotesInput): Promise<
 
 const prompt = ai.definePrompt({
   name: 'generateDealNotesPrompt',
-  tools: [extractTextFromImage],
+  tools: [extractTextFromPdf],
   input: {schema: GenerateDealNotesInputSchema},
   output: {schema: GenerateDealNotesOutputSchema},
   prompt: `You are an experienced venture capital analyst. Your task is to synthesize the following information into a structured deal note.
 
-Use the extractTextFromImage tool to get the text from the pitch deck image.
+Use the extractTextFromPdf tool to get the text from the pitch deck PDF.
 
-Pitch Deck Image: {{media url=pitchDeck}}
+Pitch Deck PDF: {{media url=pitchDeck}}
 Call Transcript: {{{callTranscript}}}
 Founder Updates: {{{founderUpdates}}}
 Public Data: {{{publicData}}}

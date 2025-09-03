@@ -55,11 +55,11 @@ export function AnalysisForm({ form, onSubmit, isLoading }: AnalysisFormProps) {
                   name="pitchDeck"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center gap-2"><FileText className="h-4 w-4" />Pitch Deck Slide</FormLabel>
+                      <FormLabel className="flex items-center gap-2"><FileText className="h-4 w-4" />Pitch Deck (PDF)</FormLabel>
                       <FormControl>
                          <Input 
                           type="file"
-                          accept="image/*"
+                          accept="application/pdf"
                           onChange={(e) => handleFileChange(e, field)}
                         />
                       </FormControl>
