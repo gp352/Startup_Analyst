@@ -10,39 +10,9 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {googleAI} from '@genkit-ai/googleai';
-
-const extractTextFromPdf = ai.defineTool(
-  {
-    name: 'extractTextFromPdf',
-    description: 'Extracts text from a PDF file.',
-    inputSchema: z.object({
-      pdfDataUri: z
-        .string()
-        .describe(
-          "The PDF to extract text from, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:application/pdf;base64,<encoded_data>'."
-        ),
-    }),
-    outputSchema: z.string(),
-  },
-  async ({pdfDataUri}) => {
-    const {text} = await ai.generate({
-      model: googleAI.model('gemini-2.5-flash'),
-      prompt: [
-        {media: {url: pdfDataUri}},
-        {text: 'Extract all text from the document.'},
-      ],
-    });
-    return text;
-  }
-);
 
 const GenerateDealNotesInputSchema = z.object({
-  pitchDeck: z
-    .string()
-    .describe(
-      "A pitch deck PDF, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:application/pdf;base64,<encoded_data>'."
-    ),
+  pitchDeck: z.string().describe('The text content of the pitch deck.'),
   callTranscript: z.string().describe('The transcript of the founder call.'),
   founderUpdates: z.string().describe('Recent updates from the founder.'),
   publicData: z.string().describe('Publicly available data about the startup.'),
@@ -60,16 +30,11 @@ export async function generateDealNotes(input: GenerateDealNotesInput): Promise<
 
 const prompt = ai.definePrompt({
   name: 'generateDealNotesPrompt',
-  tools: [extractTextFromPdf],
   input: {schema: GenerateDealNotesInputSchema},
   output: {schema: GenerateDealNotesOutputSchema},
   prompt: `You are an experienced venture capital analyst. Your task is to synthesize the following information into a structured deal note.
 
-Your final output must be ONLY the JSON object conforming to the output schema.
-
-Use the extractTextFromPdf tool to get the text from the pitch deck PDF.
-
-Pitch Deck PDF: {{media url=pitchDeck}}
+Pitch Deck: {{{pitchDeck}}}
 Call Transcript: {{{callTranscript}}}
 Founder Updates: {{{founderUpdates}}}
 Public Data: {{{publicData}}}

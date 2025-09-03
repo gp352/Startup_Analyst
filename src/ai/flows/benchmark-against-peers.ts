@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview A flow to benchmark startups against their peers using real data from BigQuery.
+ * @fileOverview A flow to benchmark startups against their peers.
  *
  * - benchmarkAgainstPeers - A function that handles the benchmarking process.
  * - BenchmarkAgainstPeersInput - The input type for the benchmarkAgainstPeers function.
@@ -10,7 +10,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {getPeerData} from '@/services/bigquery';
 
 const BenchmarkAgainstPeersInputSchema = z.object({
   companyProfile: z.string().describe('A detailed profile of the startup, including its industry, business model, target market, and key metrics.'),
@@ -20,10 +19,10 @@ const BenchmarkAgainstPeersInputSchema = z.object({
 export type BenchmarkAgainstPeersInput = z.infer<typeof BenchmarkAgainstPeersInputSchema>;
 
 const BenchmarkAgainstPeersOutputSchema = z.object({
-  financialMultiples: z.string().describe('Key financial multiples for comparable companies from BigQuery.'),
-  hiringData: z.string().describe('Hiring trends and data for similar startups from BigQuery.'),
-  tractionSignals: z.string().describe('Traction signals indicating performance for comparable companies from BigQuery.'),
-  overallAssessment: z.string().describe('An overall assessment of the startup’s performance compared to its peers, based on the BigQuery data.'),
+  financialMultiples: z.string().describe('Key financial multiples for comparable companies.'),
+  hiringData: z.string().describe('Hiring trends and data for similar startups.'),
+  tractionSignals: z.string().describe('Traction signals indicating performance for comparable companies.'),
+  overallAssessment: z.string().describe('An overall assessment of the startup’s performance compared to its peers.'),
 });
 export type BenchmarkAgainstPeersOutput = z.infer<typeof BenchmarkAgainstPeersOutputSchema>;
 
@@ -31,40 +30,28 @@ export async function benchmarkAgainstPeers(input: BenchmarkAgainstPeersInput): 
   return benchmarkAgainstPeersFlow(input);
 }
 
-const benchmarkAgainstPeersPrompt = ai.definePrompt({
+const prompt = ai.definePrompt({
   name: 'benchmarkAgainstPeersPrompt',
-  input: {
-    schema: z.object({
-      companyProfile: BenchmarkAgainstPeersInputSchema.shape.companyProfile,
-      peerData: z.object({
-        financialMultiples: z.string(),
-        hiringData: z.string(),
-        tractionSignals: z.string(),
-      }),
-    }),
-  },
-  output: {
-    schema: z.object({
-      overallAssessment: BenchmarkAgainstPeersOutputSchema.shape.overallAssessment,
-    }),
-  },
-  prompt: `You are an expert analyst specializing in benchmarking startups against their peers.
+  input: {schema: BenchmarkAgainstPeersInputSchema},
+  output: {schema: BenchmarkAgainstPeersOutputSchema},
+  prompt: `You are an expert analyst specializing in benchmarking startups.
 
-  You have been given a company profile and real-world benchmarking data for its peers from BigQuery. Your task is to provide a concise, overall assessment of the startup's performance relative to these benchmarks.
-
-  Focus on whether the startup appears to be performing above, at, or below the market average based on the provided data.
+  You have been given a company profile. Your task is to provide realistic, synthesized benchmarking data and an overall assessment of the startup's performance relative to its peers.
 
   Company Profile:
   {{{companyProfile}}}
 
-  Peer Benchmarking Data:
-  - Financial Multiples: {{{peerData.financialMultiples}}}
-  - Hiring Data: {{{peerData.hiringData}}}
-  - Traction Signals: {{{peerData.tractionSignals}}}
+  Sector: {{{sector}}}
+  Location: {{{location}}}
 
-  Provide your overall assessment below.
+  Generate the following benchmarking data and provide an overall assessment:
+  - Key financial multiples for comparable companies.
+  - Hiring trends and data for similar startups.
+  - Traction signals indicating performance for comparable companies.
+  - An overall assessment of the startup’s performance compared to its peers.
   `,
 });
+
 
 const benchmarkAgainstPeersFlow = ai.defineFlow(
   {
@@ -72,20 +59,8 @@ const benchmarkAgainstPeersFlow = ai.defineFlow(
     inputSchema: BenchmarkAgainstPeersInputSchema,
     outputSchema: BenchmarkAgainstPeersOutputSchema,
   },
-  async ({companyProfile, sector, location}) => {
-    // 1. Fetch real-world peer data from BigQuery
-    const peerData = await getPeerData(sector, location);
-
-    // 2. Use the AI to generate an assessment based on the fetched data
-    const {output} = await benchmarkAgainstPeersPrompt({
-      companyProfile,
-      peerData,
-    });
-
-    // 3. Combine the data and the AI's assessment into the final output
-    return {
-      ...peerData,
-      overallAssessment: output!.overallAssessment,
-    };
+  async (input) => {
+    const {output} = await prompt(input);
+    return output!;
   }
 );
