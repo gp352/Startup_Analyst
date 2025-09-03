@@ -65,6 +65,8 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateDealNotesOutputSchema},
   prompt: `You are an experienced venture capital analyst. Your task is to synthesize the following information into a structured deal note.
 
+Your final output must be ONLY the JSON object conforming to the output schema.
+
 Use the extractTextFromPdf tool to get the text from the pitch deck PDF.
 
 Pitch Deck PDF: {{media url=pitchDeck}}
@@ -72,7 +74,7 @@ Call Transcript: {{{callTranscript}}}
 Founder Updates: {{{founderUpdates}}}
 Public Data: {{{publicData}}}
 
-Structure the deal note as follows:
+Structure the deal note within the 'dealNotes' field of the JSON output as follows:
 
 1.  Executive Summary: Briefly describe the startup and its mission.
 2.  Problem: What problem is the startup solving?
