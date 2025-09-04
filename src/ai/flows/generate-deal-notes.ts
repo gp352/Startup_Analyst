@@ -12,7 +12,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateDealNotesInputSchema = z.object({
-  pitchDeck: z.string().describe('The text content of the pitch deck.'),
+  pitchDeck: z.string().describe("The pitch deck as a data URI. Expected format: 'data:application/pdf;base64,<encoded_data>'."),
   callTranscript: z.string().describe('The transcript of the founder call.'),
   founderUpdates: z.string().describe('Recent updates from the founder.'),
   publicData: z.string().describe('Publicly available data about the startup.'),
@@ -34,7 +34,7 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateDealNotesOutputSchema},
   prompt: `You are an experienced venture capital analyst. Your task is to synthesize the following information into a structured deal note.
 
-Pitch Deck: {{{pitchDeck}}}
+Pitch Deck: {{media url=pitchDeck}}
 Call Transcript: {{{callTranscript}}}
 Founder Updates: {{{founderUpdates}}}
 Public Data: {{{publicData}}}

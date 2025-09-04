@@ -3,12 +3,12 @@
 import type { UseFormReturn } from "react-hook-form";
 import type { z } from "zod";
 import {
-  BrainCircuit, Briefcase, FileText, LoaderCircle, MapPin, Mic, Newspaper, SlidersHorizontal
+  BrainCircuit, Briefcase, FileText, LoaderCircle, MapPin, Mic, Newspaper, SlidersHorizontal, Upload
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -23,6 +23,18 @@ interface AnalysisFormProps {
 }
 
 export function AnalysisForm({ form, onSubmit, isLoading }: AnalysisFormProps) {
+  
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, field: any) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        field.onChange(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -44,10 +56,29 @@ export function AnalysisForm({ form, onSubmit, isLoading }: AnalysisFormProps) {
                   name="pitchDeck"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center gap-2"><FileText className="h-4 w-4" />Pitch Deck</FormLabel>
+                      <FormLabel className="flex items-center gap-2"><FileText className="h-4 w-4" />Pitch Deck (PDF)</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Paste the full text of the pitch deck..." className="min-h-[120px] resize-y" {...field} />
+                        <div className="flex items-center gap-4">
+                          <Input
+                            id="pitchDeck"
+                            type="file"
+                            accept="application/pdf"
+                            className="hidden"
+                            onChange={(e) => handleFileChange(e, field)}
+                          />
+                          <Label htmlFor="pitchDeck" className="flex-1 cursor-pointer">
+                            <div className="border-2 border-dashed border-muted rounded-lg p-6 text-center hover:border-primary transition-colors">
+                              <Upload className="mx-auto h-8 w-8 text-muted-foreground" />
+                              <p className="mt-2 text-sm text-muted-foreground">
+                                {field.value ? "PDF selected" : "Click to upload a PDF"}
+                              </p>
+                            </div>
+                          </Label>
+                        </div>
                       </FormControl>
+                      <FormDescription>
+                        {field.value ? `File ready to be analyzed.` : "Upload the startup's pitch deck."}
+                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
